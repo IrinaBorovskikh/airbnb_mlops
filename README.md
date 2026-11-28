@@ -1,2 +1,38 @@
-#Airnbn MLOps
-курсовой проект ml/DLOhs. Данные: Inside Airbnb. Задача семинара: чтение CSV из S3
+# Прогноз цены жилья Airbnb
+
+Проект решает задачу регрессии: по характеристикам объявления Airbnb модель
+Ridge предсказывает цену `price`. Данные читаются напрямую из S3 с помощью `boto3`.
+
+## Данные и доступ к S3
+
+- Файл данных: `s3://mlops26-course-bucket/prepared/train.csv`
+- Endpoint: `https://storage.yandexcloud.net`
+- Для запуска нужен ключ с правом чтения этого файла.
+
+Создайте в корне проекта файл `.env` со своими ключами:
+
+```dotenv
+AWS_ACCESS_KEY_ID=ваш_идентификатор_ключа
+AWS_SECRET_ACCESS_KEY=ваш_секретный_ключ
+```
+
+Файл `.env` добавлен в `.gitignore`.
+
+## Запуск
+
+Из корня проекта активируйте Python-окружение с Jupyter и выполните:
+
+```bash
+python -m pip install -r requirements.txt
+set -a
+source .env
+set +a
+jupyter notebook
+```
+
+Откройте нужный ноутбук и выполните все ячейки сверху вниз.
+
+| Ноутбук | Что делает |
+|---|---|
+| `01_training.ipynb` | Читает данные из S3, готовит признаки, обучает Ridge и выводит MAE, RMSE и R² на тестовой выборке. |
+| `02_pipeline.ipynb` | Объединяет предобработку и Ridge в sklearn Pipeline, подбирает `alpha`, сохраняет `model.pkl` и проверяет прогнозы после загрузки. |
