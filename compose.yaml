@@ -1,0 +1,16 @@
+services:
+  train:
+    build:
+      context: .
+      dockerfile: Dockerfile.train
+    environment:
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?Укажите AWS_ACCESS_KEY_ID в .env}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:?Укажите AWS_SECRET_ACCESS_KEY в .env}
+      S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-https://storage.yandexcloud.net}
+      S3_BUCKET: ${S3_BUCKET:-mlops26-course-bucket}
+      S3_KEY: ${S3_KEY:-prepared/train.csv}
+    volumes:
+      - model-data:/artifacts
+
+volumes:
+  model-data:
