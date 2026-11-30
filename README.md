@@ -36,3 +36,20 @@ jupyter notebook
 |---|---|
 | `01_training.ipynb` | Читает данные из S3, готовит признаки, обучает Ridge и выводит MAE, RMSE и R² на тестовой выборке. |
 | `02_pipeline.ipynb` | Объединяет предобработку и Ridge в sklearn Pipeline, подбирает `alpha`, сохраняет `model.pkl` и проверяет прогнозы после загрузки. |
+
+## Обучение в Docker
+
+Из корня проекта с заполненным файлом `.env` выполните:
+
+```bash
+docker compose up --build train
+docker compose ps -a
+docker compose run --rm --no-deps train ls -lh /artifacts/model.pkl
+```
+
+Compose читает ключи из `.env`. Адрес хранилища, бакет и ключ объекта по умолчанию
+соответствуют данным курса. Их можно изменить через `S3_ENDPOINT_URL`, `S3_BUCKET`
+и `S3_KEY` в том же файле.
+
+Сервис `train` обучает Ridge с выбранным в ноутбуке `alpha=100`, печатает метрики
+и завершает работу с кодом 0. Файл `/artifacts/model.pkl` сохраняется в томе `model-data`.
