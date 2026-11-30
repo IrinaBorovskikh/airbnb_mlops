@@ -53,3 +53,29 @@ Compose читает ключи из `.env`. Адрес хранилища, ба
 
 Сервис `train` обучает Ridge с выбранным в ноутбуке `alpha=100`, печатает метрики
 и завершает работу с кодом 0. Файл `/artifacts/model.pkl` сохраняется в томе `model-data`.
+
+## Запуск API и прогноз цены
+
+Из корня проекта с заполненным файлом `.env` запустите:
+
+```bash
+docker compose up --build -d
+docker compose ps -a
+```
+
+После завершения обучения у сервиса `train` появится статус `Exited (0)`, а у `api` — `Up`.
+Отправьте признаки одного объявления:
+
+```bash
+curl -X POST http://127.0.0.1:8000/predict \
+  -H 'Content-Type: application/json' \
+  -d '{"latitude":52.37,"longitude":4.90,"accommodates":2,"bathrooms":1,"bedrooms":1,"beds":1,"minimum_nights":2,"neighbourhood_cleansed":"Centrum-West","property_type":"Entire rental unit","room_type":"Entire home/apt"}'
+```
+
+Пример ответа:
+
+```json
+{"predicted_price":403.9014026574836}
+```
+
+Запрос также можно выполнить через [Swagger UI](http://127.0.0.1:8000/docs).
