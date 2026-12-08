@@ -13,32 +13,41 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 
-def main():
-    s3 = boto3.client("s3", endpoint_url=os.environ["S3_ENDPOINT_URL"],
-                      region_name="ru-central1")
-    response = s3.get_object(Bucket=os.environ["S3_BUCKET"], Key=os.environ["S3_KEY"])
-    with response["Body"] as body:
-        df = pd.read_csv(body)
-
-    numeric = ["latitude", "longitude", "accommodates", "bathrooms",
+NUMERIC = ["latitude", "longitude", "accommodates", "bathrooms",
                "bedrooms", "beds", "minimum_nights"]
-    categorical = ["neighbourhood_cleansed", "property_type", "room_type"]
-    X_train, X_test, y_train, y_test = train_test_split(
-        df[numeric + categorical], df["price"], test_size=0.2, random_state=42
-    )
+CATEGORICAL = ["neighbourhood_cleansed", "property_type", "room_type"]
 
+
+def build_pipeline():
     numeric_pipeline = Pipeline([
         ("imputer", SimpleImputer(strategy="median")),
         ("scaler", StandardScaler()),
     ])
     preprocessor = ColumnTransformer([
-        ("num", numeric_pipeline, numeric),
-        ("cat", OneHotEncoder(handle_unknown="ignore"), categorical),
+        ("num", numeric_pipeline, NUMERIC),
+        ("cat", OneHotEncoder(handle_unknown="ignore"), CATEGORICAL),
     ])
-    model = Pipeline([
+    return Pipeline([
         ("preprocessor", preprocessor),
         ("model", Ridge(alpha=100.0)),
     ])
+
+
+def read_csv_from_s3(s3, bucket, key):
+    response = s3.get_object(Bucket=bucket, Key=key)
+    with response["Body"] as body:
+        return pd.read_csv(body)
+
+
+def main():
+    s3 = boto3.client("s3", endpoint_url=os.environ["S3_ENDPOINT_URL"],
+                      region_name="ru-central1")
+    df = read_csv_from_s3(s3, os.environ["S3_BUCKET"], os.environ["S3_KEY"])
+    X_train, X_test, y_train, y_test = train_test_split(
+        df[NUMERIC + CATEGORICAL], df["price"], test_size=0.2, random_state=42
+    )
+
+    model = build_pipeline()
     model.fit(X_train, y_train)
     predictions = model.predict(X_test)
     print(f"MAE:  {mean_absolute_error(y_test, predictions):.2f}")
