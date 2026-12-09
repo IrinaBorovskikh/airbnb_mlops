@@ -90,3 +90,25 @@ pytest
 ```
 
 Тесты используют небольшую таблицу в памяти и временный файл модели.
+
+## Сравнение прогнозов в Streamlit
+
+Из корня проекта выполните:
+
+```bash
+python -m pip install -r requirements-streamlit.txt
+streamlit run streamlit_app.py
+```
+
+Загрузите базовый и новый CSV со столбцом `predicted_price`. Для учебной проверки
+можно разделить тестовые прогнозы из последней ячейки `02_pipeline.ipynb` на две части:
+
+```python
+prices = pd.DataFrame({"predicted_price": loaded_predictions})
+middle = len(prices) // 2
+prices.iloc[:middle].to_csv("baseline.csv", index=False)
+prices.iloc[middle:].to_csv("new.csv", index=False)
+```
+
+Это две части одной тестовой выборки. Для сравнения периодов используйте прогнозы
+одной модели на данных за соответствующие периоды.
